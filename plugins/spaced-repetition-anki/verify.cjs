@@ -988,3 +988,20 @@ test('Assigning IDs after mixed-card separation preserves list formatting and is
   await bridge.assignIds({file:{},original:current,questions:parsed});
   assert.equal(current,added);
 });
+
+test('Inline cards show only the nearest list parent on both faces, including reversed cards', () => {
+  context.inlineParentSource = '- 큰 분류\n  - 바로 위 문맥\n    - 질문 :: 답\n    - 다른 질문 ::: 다른 답';
+  const list = vm.runInContext(`(() => {
+    const parser = new NoteQuestionParser(settingsForTest);
+    parser.contentText = inlineParentSource;
+    parser.noteFile = {path:'test.md',getQuestionContext:()=>[]};
+    return parser.doCreateQuestionList(inlineParentSource,1,{},[]);
+  })()`, context);
+  assert.equal(list.length,2);
+  for (const q of list) for (const card of q.cards) for (const face of [card.front,card.back]) {
+    assert.match(face,/^- 바로 위 문맥\n  - /);
+    assert.doesNotMatch(face,/큰 분류/);
+  }
+  assert.equal(list[0].cards[0].back,'- 바로 위 문맥\n  - 질문 → 답');
+  assert.equal(list[1].cards[1].back,'- 바로 위 문맥\n  - 다른 답 → 다른 질문');
+});

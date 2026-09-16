@@ -264,6 +264,13 @@ function localPresentCardPairs(type, pairs, parentText) {
         (match, code, dollars, brackets) => code ? match : "$" + (dollars ?? brackets).trim() + "$");
       const answer = pair.back.trim().replace(/^(?:[-+*]|\d+[.)])[ \t]+/, "");
       pair.back = inlineMath(pair.front.trim()) + " → " + inlineMath(answer);
+      const parent = parentText?.split("\n").filter(line => line.trim()).at(-1)?.trim();
+      if (parent) {
+        const nest = text => parent + "\n" + text.trim().split("\n").map((line, index) =>
+          "  " + (index === 0 && !/^(?:[-+*]|\d+[.)])[ \t]+/.test(line) ? "- " : "") + line).join("\n");
+        pair.front = nest(pair.front);
+        pair.back = nest(pair.back);
+      }
     }
   }
   return pairs;
