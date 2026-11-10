@@ -1,0 +1,9 @@
+{
+  "id": "excalidraw-miro-tools",
+  "name": "Excalidraw Miro Tools",
+  "version": "1.2.0",
+  "minAppVersion": "1.7.0",
+  "description": "Clean drawing defaults and editable Markdown labels for shapes and connectors.",
+  "author": "Local",
+  "isDesktopOnly": false
+}

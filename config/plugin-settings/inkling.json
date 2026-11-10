@@ -1,0 +1,29 @@
+{
+  "defaultTemplate": "blank",
+  "pageSize": "letter",
+  "saveCadence": "auto",
+  "pressure": false,
+  "smoothing": true,
+  "shapeRecognition": "hold",
+  "darkInversion": "off",
+  "toolbarStartsCollapsed": false,
+  "blockCaptions": false,
+  "inkFileLocation": "attachments",
+  "inkFileFolder": "Ink",
+  "extractionNotePattern": "{folder}/{name} — annotations.md",
+  "colorLabels": {
+    "#1e1e1e": "Ink",
+    "#e03131": "Red",
+    "#f08c00": "Orange",
+    "#2f9e44": "Green",
+    "#1971c2": "Blue",
+    "#9c36b5": "Purple",
+    "#ffff00": "Yellow",
+    "#a9e34b": "Green",
+    "#ffa8a8": "Pink",
+    "#66d9e8": "Blue",
+    "#ffa94d": "Orange",
+    "#d0bfff": "Purple",
+    "#ffd43b": "Gold"
+  }
+}

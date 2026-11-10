@@ -28,12 +28,18 @@ def main():
                             "--output", str(output if directory else output / "main.js")], check=True)
         for pid, names in {
             "list-marker-input": ["main.js", "manifest.json"],
+            "excalidraw-miro-tools": ["main.js", "manifest.json"],
             "navigator-vim-keys": ["main.js", "manifest.json", "styles.css"],
             "vim-im-control": ["main.js", "manifest.json", "LICENSE", "im-select-LICENSE", "im-select.m"],
         }.items():
             (stage / pid).mkdir(exist_ok=True)
             for name in names:
                 shutil.copy2(ROOT / "plugins" / pid / name, stage / pid / name)
+        miro = stage / "excalidraw-miro-tools/main.js"
+        for module in ["markdown", "toolbar"]:
+            source = (ROOT / f"plugins/excalidraw-miro-tools/{module}.js").read_text()
+            miro.write_text(miro.read_text().replace(f'require("./{module}")',
+                '(() => { const module = { exports: {} };\n' + source + '\nreturn module.exports; })()'))
         if platform.system() == "Darwin":
             prebuilt = ROOT / "platform/macos/im-select"
             if prebuilt.exists():
