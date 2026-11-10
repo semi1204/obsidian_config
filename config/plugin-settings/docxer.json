@@ -1,0 +1,6 @@
+{
+  "deleteFileAfterConversion": false,
+  "importComments": true,
+  "fallbackAttachmentName": "Attachment",
+  "useImageAltAsFilename": false
+}

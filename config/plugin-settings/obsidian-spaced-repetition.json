@@ -34,9 +34,6 @@
       "#review"
     ],
     "noteTagsToIgnore": [],
-    "noteFoldersToIgnore": [
-      "**/*.excalidraw.md"
-    ],
     "openRandomNote": false,
     "autoNextNote": true,
     "showFileMenuReviewOptions": true,
@@ -75,7 +72,6 @@
     "startOfDay": "00:00:00",
     "dataStore": "NOTES",
     "cardCommentOnSameLine": false,
-    "scheduleDataVaultLocation": "Spaced Repetition",
     "showSchedulingDebugMessages": false,
     "showParserDebugMessages": false,
     "preferredDateFormatForNoteReviewQueue": "MMM DD YYYY",

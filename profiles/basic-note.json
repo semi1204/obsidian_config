@@ -1,0 +1,26 @@
+{
+  "disabled_plugins": ["obsidian-git", "ical"],
+  "settings": {
+    "app.json": {
+      "newFileLocation": "folder",
+      "newFileFolderPath": "Rough Notes",
+      "attachmentFolderPath": "Sorce",
+      "alwaysUpdateLinks": true
+    },
+    "daily-notes.json": {"folder": "DailyNote", "template": "DailyNote/DailyNote", "format": "YYYY-MM-DD"},
+    "templates.json": {"folder": "Templete"},
+    "plugins/notebook-navigator/data.json": {"calendarTemplateFolder": "Templete"},
+    "plugins/obsidian-spaced-repetition/data.json": {
+      "settings": {"noteFoldersToIgnore": ["**/*.excalidraw.md", "Templete"]}
+    },
+    "plugins/obsidian-excalidraw-plugin/data.json": {
+      "folder": "Excalidraw", "embedUseExcalidrawFolder": false
+    },
+    "plugins/obsidian-paste-to-current-indentation/data.json": {
+      "saveFilesLocation": "Attachments"
+    },
+    "plugins/obsidian-task-progress-bar/data.json": {
+      "onboarding": {"completed": true, "version": "9.1.5", "configMode": "power", "skipOnboarding": true}
+    }
+  }
+}

@@ -74,6 +74,22 @@ function localCardEditorRanges(text, settings) {
   return ranges;
 }
 
+// Shared by native Obsidian review and Anki's card template.
+const LOCAL_CARD_TREE_CSS = `
+.osr-parent-tree{--osr-tree-line:rgba(128,128,128,.45);font-size:.85em;color:#929ba5;line-height:1.5;margin:12px 0 18px}
+.osr-parent-tree ul,.osr-parent-tree ol{list-style:none!important;padding-left:1.5rem!important;margin:0!important}
+.osr-parent-tree>ul,.osr-parent-tree>ol{padding-left:0!important}
+.osr-parent-tree li{position:relative;margin:0!important;padding:0 0 .65rem!important}
+.osr-parent-tree li>ul,.osr-parent-tree li>ol{border-left:1px solid var(--osr-tree-line);margin: .55rem 0 0 .4rem!important}
+.osr-parent-tree li li::before{content:"";position:absolute;left:-1.5rem;top:.75em;width:1.1rem;border-top:1px solid var(--osr-tree-line)}
+.osr-parent-tree p{margin:0!important}
+.osr-parent-tree .osr-current-question{font-size:1.18em;color:var(--text-normal,#252b33);border-left:3px solid #5496d2;background:rgba(84,150,210,.09);border-radius:4px;padding:.65rem .85rem;font-weight:600}
+.nightMode .osr-current-question{color:#f0f2f5}
+.osr-current-question::before{content:"질문";display:block;font-size:10px;font-weight:500;color:#73a5d3;margin-bottom:4px}
+.osr-parent-tree .osr-current-question li::before{display:none}
+.osr-parent-tree .osr-current-question ul,.osr-parent-tree .osr-current-question ol{list-style:revert!important}
+`;
+
 var LocalAnkiBridge = class {
   constructor(plugin) {
     this.plugin = plugin;
@@ -89,6 +105,10 @@ var LocalAnkiBridge = class {
 
   install() {
     this.installMarkerVisibility();
+    const treeStyle = document.createElement("style");
+    treeStyle.textContent = LOCAL_CARD_TREE_CSS;
+    document.head.appendChild(treeStyle);
+    this.plugin.register(() => treeStyle.remove());
     this.plugin.registerMarkdownPostProcessor(localDimRenderedClozes);
     if (this.api.Platform.isMobile) return;
     const run = (file) => this.run(file);
@@ -245,6 +265,7 @@ if (document.querySelector(".osr-cloze-answer,.osr-inline-answer")) {
 .osr-content pre{white-space:pre-wrap;text-align:left;padding:.75em;background:rgba(128,128,128,.1)}.osr-content pre code{background:none;padding:0}
 .osr-content table{width:100%;border-collapse:collapse;max-width:100%;table-layout:auto;font-size:1em}.osr-content td,.osr-content th{border:1px solid #888;font-size:inherit;padding:.45em .65em;overflow-wrap:anywhere}
 .osr-content .token.comment{color:#859089}.osr-content .token.keyword{color:#b781d7}.osr-content .token.string{color:#80a767}.osr-content .token.number{color:#c28b59}
+${LOCAL_CARD_TREE_CSS}
 /* OSR presentation end */`;
     const updatedCss = css.replace(/\n?\/\* OSR presentation start \*\/[\s\S]*?\/\* OSR presentation end \*\//g, "") + "\n" + extraCss;
     if (css !== updatedCss) await this.invoke("updateModelStyling", { model: { name: this.model, css: updatedCss } });

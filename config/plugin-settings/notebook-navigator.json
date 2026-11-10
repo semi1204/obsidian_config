@@ -1,69 +1,4 @@
 {
-  "vaultProfiles": [
-    {
-      "id": "default",
-      "name": "Default",
-      "fileVisibility": "supported",
-      "hiddenFolders": [],
-      "hiddenTags": [],
-      "navigationBanner": null,
-      "shortcuts": [],
-      "hiddenFileProperties": [],
-      "hiddenFileNames": [],
-      "hiddenFileTags": [],
-      "periodicNotesFolder": "",
-      "propertyKeys": [],
-      "navRainbow": {
-        "mode": "none",
-        "balanceHueLuminance": true,
-        "separateThemeColors": false,
-        "shortcuts": {
-          "enabled": false,
-          "firstColor": "#ef4444",
-          "lastColor": "#8b5cf6",
-          "darkFirstColor": "#ef4444",
-          "darkLastColor": "#8b5cf6",
-          "transitionStyle": "rgb"
-        },
-        "recent": {
-          "enabled": false,
-          "firstColor": "#ef4444",
-          "lastColor": "#8b5cf6",
-          "darkFirstColor": "#ef4444",
-          "darkLastColor": "#8b5cf6",
-          "transitionStyle": "rgb"
-        },
-        "folders": {
-          "enabled": true,
-          "firstColor": "#ef4444",
-          "lastColor": "#8b5cf6",
-          "darkFirstColor": "#fb7185",
-          "darkLastColor": "#c084fc",
-          "transitionStyle": "hue",
-          "scope": "root"
-        },
-        "tags": {
-          "enabled": false,
-          "firstColor": "#ef4444",
-          "lastColor": "#8b5cf6",
-          "darkFirstColor": "#fb7185",
-          "darkLastColor": "#c084fc",
-          "transitionStyle": "hue",
-          "scope": "root"
-        },
-        "properties": {
-          "enabled": false,
-          "firstColor": "#ef4444",
-          "lastColor": "#8b5cf6",
-          "darkFirstColor": "#fb7185",
-          "darkLastColor": "#c084fc",
-          "transitionStyle": "hue",
-          "scope": "root"
-        }
-      }
-    }
-  ],
-  "vaultTitle": "navigation",
   "syncModes": {
     "vaultProfile": "local",
     "homepage": "synced",
@@ -104,11 +39,6 @@
   "mouseBackForwardAction": "history",
   "startView": "files",
   "showInfoButtons": true,
-  "homepage": {
-    "source": "none",
-    "file": null,
-    "createMissingPeriodicNote": true
-  },
   "narrowSidebarLayout": "vertical",
   "narrowSidebarTriggerMode": "fitPanes",
   "narrowSidebarCustomWidth": 350,
@@ -121,7 +51,6 @@
   "colorIconOnly": false,
   "dateFormat": "MMM D, YYYY",
   "timeFormat": "h:mm a",
-  "calendarTemplateFolder": "",
   "confirmBeforeDelete": true,
   "deleteAttachments": "ask",
   "moveFileConflicts": "ask",
@@ -158,7 +87,6 @@
   "folderNoteType": "markdown",
   "folderNoteName": "",
   "folderNoteNamePattern": "",
-  "folderNoteTemplate": null,
   "enableFolderNoteLinks": true,
   "hideFolderNoteInList": true,
   "pinCreatedFolderNote": false,
@@ -495,25 +423,14 @@
     ]
   },
   "customVaultName": "",
-  "pinnedNotes": {},
   "collapsedPinnedContexts": {},
   "fileIcons": {},
   "fileColors": {},
   "fileBackgroundColors": {},
-  "folderIcons": {},
-  "folderColors": {},
-  "folderBackgroundColors": {},
-  "folderSortOverrides": {},
-  "folderTreeSortOverrides": {},
-  "folderAppearances": {},
-  "tagIcons": {},
-  "tagColors": {},
   "tagBackgroundColors": {},
   "tagSortOverrides": {},
   "tagTreeSortOverrides": {},
   "tagAppearances": {},
-  "propertyIcons": {},
-  "propertyColors": {},
   "propertyBackgroundColors": {},
   "propertySortOverrides": {},
   "propertyTreeSortOverrides": {},
@@ -544,7 +461,6 @@
     "#404040"
   ],
   "lastShownVersion": "3.2.2",
-  "rootFolderOrder": [],
   "rootTagOrder": [],
   "rootPropertyOrder": [],
   "useEmbeddedImageFallback": true,

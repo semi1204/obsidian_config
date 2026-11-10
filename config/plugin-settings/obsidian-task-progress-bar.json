@@ -1,0 +1,154 @@
+{
+  "progressBarDisplayMode": "both",
+  "supportHoverToShowProgressInfo": true,
+  "addProgressBarToNonTaskBullet": false,
+  "addTaskProgressBarToHeading": true,
+  "enableProgressbarInReadingMode": true,
+  "countSubLevel": true,
+  "displayMode": "custom",
+  "customFormat": "[{{COMPLETED}}/{{TOTAL}}]",
+  "showPercentage": true,
+  "customizeProgressRanges": true,
+  "progressRanges": [
+    {
+      "min": 0,
+      "max": 20,
+      "text": "Just started {{PROGRESS}}%"
+    },
+    {
+      "min": 20,
+      "max": 40,
+      "text": "Making progress {{PROGRESS}}% "
+    },
+    {
+      "min": 40,
+      "max": 60,
+      "text": "Half way {{PROGRESS}}% "
+    },
+    {
+      "min": 60,
+      "max": 80,
+      "text": "Good progress {{PROGRESS}}% "
+    },
+    {
+      "min": 80,
+      "max": 100,
+      "text": "Almost there {{PROGRESS}}% "
+    }
+  ],
+  "allowCustomProgressGoal": true,
+  "autoCompleteParent": true,
+  "markParentInProgressWhenPartiallyComplete": false,
+  "taskStatuses": {
+    "completed": "x",
+    "inProgress": "/",
+    "abandoned": "-",
+    "planned": ">|<",
+    "notStarted": " |?|!|*|\"|l|b|i|S|I|p|c|f|k|w|u|d"
+  },
+  "countOtherStatusesAs": "notStarted",
+  "excludeTaskMarks": "",
+  "useOnlyCountMarks": false,
+  "onlyCountTaskMarks": "x|X|>|/",
+  "enableTaskStatusSwitcher": true,
+  "enableIndicatorWithCheckbox": false,
+  "enableCustomTaskMarks": false,
+  "enableTextMarkInSourceMode": false,
+  "enableCycleCompleteStatus": true,
+  "taskStatusCycle": [
+    "to-do",
+    "incomplete",
+    "done",
+    "canceled",
+    "forwarded",
+    "scheduling",
+    "question",
+    "important",
+    "star",
+    "quote",
+    "location",
+    "bookmark",
+    "information",
+    "savings",
+    "idea",
+    "pros",
+    "cons",
+    "fire",
+    "key",
+    "win",
+    "up",
+    "down"
+  ],
+  "taskStatusMarks": {
+    "to-do": " ",
+    "incomplete": "/",
+    "done": "x",
+    "canceled": "-",
+    "forwarded": ">",
+    "scheduling": "<",
+    "question": "?",
+    "important": "!",
+    "star": "*",
+    "quote": "\"",
+    "location": "l",
+    "bookmark": "b",
+    "information": "i",
+    "savings": "S",
+    "idea": "I",
+    "pros": "p",
+    "cons": "c",
+    "fire": "f",
+    "key": "k",
+    "win": "w",
+    "up": "u",
+    "down": "d"
+  },
+  "excludeMarksFromCycle": [
+    "canceled",
+    "forwarded",
+    "scheduling",
+    "question",
+    "important",
+    "star",
+    "quote",
+    "location",
+    "bookmark",
+    "information",
+    "savings",
+    "idea",
+    "pros",
+    "cons",
+    "fire",
+    "key",
+    "win",
+    "up",
+    "down"
+  ],
+  "statusCycles": [
+    {
+      "id": "default-cycle",
+      "name": "Default Cycle",
+      "description": "Standard task lifecycle with all states",
+      "priority": 0,
+      "cycle": [
+        "Not Started",
+        "In Progress",
+        "Completed",
+        "Abandoned",
+        "Planned"
+      ],
+      "marks": {
+        "Not Started": " ",
+        "In Progress": "/",
+        "Completed": "x",
+        "Abandoned": "-",
+        "Planned": "?"
+      },
+      "enabled": true
+    }
+  ],
+  "enableTaskGeniusIcons": false,
+  "enablePriorityPicker": true,
+  "enablePriorityKeyboardShortcuts": false,
+  "enableDatePicker": true
+}

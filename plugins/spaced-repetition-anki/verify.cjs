@@ -5,12 +5,13 @@ const path = require('node:path');
 const { test } = require('node:test');
 const bundle = process.env.OSR_BUNDLE;
 if (!bundle) throw new Error('Set OSR_BUNDLE to the patched Spaced Repetition main.js');
-const settings = JSON.parse(fs.readFileSync(path.join(__dirname, '../../config/plugin-settings/spaced-repetition.json'))).settings;
+const sharedSettings = JSON.parse(fs.readFileSync(path.join(__dirname, '../../config/plugin-settings/obsidian-spaced-repetition.json'))).settings;
 const obsidian = new Proxy({ Platform: {}, moment: { locale: () => 'en' }, getLanguage: () => 'en' }, {
   get: (object, key) => key in object ? object[key] : class {}
 });
 const context = vm.createContext({ module: { exports: {} }, exports: {}, require: name => name === 'obsidian' ? obsidian : require(name), window: {}, navigator: { language: 'en' }, console, Buffer, URL, setTimeout, clearTimeout });
 vm.runInContext(fs.readFileSync(bundle, 'utf8'), context);
+const settings = Object.assign({}, vm.runInContext('DEFAULT_SETTINGS', context), sharedSettings);
 context.settingsForTest = settings;
 vm.runInContext('DataStore.instance = new NotesDataStore(settingsForTest, null);', context);
 function questions(text) {
@@ -21,7 +22,20 @@ function questions(text) {
     return question;
   })`, context);
 }
+function questionBody(face) {
+  return (face.match(/<div class="osr-current-question">\n\n([\s\S]*?)\n\n\s*<\/div>/)?.[1] || face).trim();
+}
 const id = '1234567890abcdef1234567890abcdef';
+test('Shared bridge uses each vault name for separate Anki decks and models', () => {
+  const Bridge = vm.runInContext('LocalAnkiBridge', context);
+  for (const name of ['Basic note', '회계사', 'Another Vault']) {
+    const bridge = new Bridge({ manifest: { dir: 'plugin' },
+      dataManager: { settingsManager: { settings } },
+      app: { vault: { getName: () => name } } });
+    assert.equal(bridge.deck, name);
+    assert.equal(bridge.model, `Obsidian SR - ${name}`);
+  }
+});
 const fixture = '#flashcards\n\n자산::부채 + 자본\n\n차변:::대변\n\n재무상태표\n???\n일정 시점의 재무상태\n\n매출\n????\n수익\n\n{{1;;자산}} = {{2;;부채}} + 자본\n\n계산식::$a^2 + b^2$ 및 **강조**\n';
 fs.writeFileSync(path.join(__dirname, 'fixture.md'), fixture);
 
@@ -53,9 +67,11 @@ test('Mobile loads without Node APIs, retains native cards and ID hiding, and di
   assert.deepEqual(JSON.parse(JSON.stringify(pairs)), JSON.parse(JSON.stringify(
     questions(mobile.testText).flatMap(q => q.cards.map(({ front, back, isCloze }) => ({ front, back, ...(isCloze ? { isCloze } : {}) })))
   )));
-  let editorExtensions;
+  let editorExtensions, cleanup, installedStyle;
+  mobile.document = {createElement: () => ({remove: () => {installedStyle = null;}}), head: {appendChild: style => {installedStyle = style;}}};
   const Bridge = vm.runInContext('LocalAnkiBridge', mobile);
   const bridge = new Bridge({ manifest: { dir: 'plugin' },
+    register: callback => {cleanup = callback;},
     registerEditorExtension: value => { editorExtensions = value; },
     registerMarkdownPostProcessor: value => { assert.equal(typeof value, 'function'); },
     addCommand: () => assert.fail('Desktop-only Anki command on mobile'),
@@ -63,6 +79,9 @@ test('Mobile loads without Node APIs, retains native cards and ID hiding, and di
   });
   bridge.install();
   assert.equal(editorExtensions.length, 3);
+  assert.match(installedStyle.textContent, /osr-current-question/);
+  cleanup();
+  assert.equal(installedStyle, null);
   assert.equal(bridge.crypto, null);
   assert.ok(!requested.includes('crypto'));
   await assert.rejects(bridge.invoke('version'), /Mac의 Obsidian/);
@@ -364,7 +383,7 @@ test('Category answers include the complete subtree, with sibling boundaries and
   const list = questions(text);
   assert.equal(list.length, 1);
   assert.equal(list[0].questionType, 2);
-  assert.deepEqual(Array.from(list[0].cards, c => [c.front.trim(), treeBridge().normalizeListIndent(c.back).trim()]), [
+  assert.deepEqual(Array.from(list[0].cards, c => [questionBody(c.front), treeBridge().normalizeListIndent(c.back).trim()]), [
     ['# 큰 분류', '1. 작은 A\n   1. 세부 A\n      - 내용 A\n   2. 세부 B\n2. 작은 B\n   - 내용 B'],
     ['작은 A', '1. 세부 A\n   - 내용 A\n2. 세부 B'],
     ['세부 A', '- 내용 A'],
@@ -587,7 +606,7 @@ test('Sibling trailing-list questions and ordinary sibling content stay separate
 test('Trailing nested questions retain the complete parent answer and generate their own cards', () => {
   const list=questions('- 큰 분류 ???\n  - 작은 분류 ???\n    - 세부 답\n  - 다른 분류 ????\n    - 다른 답');
   assert.equal(list.length,1);
-  assert.deepEqual(Array.from(list[0].cards,c=>c.front),['큰 분류','작은 분류','다른 분류','  - 다른 답']);
+  assert.deepEqual(Array.from(list[0].cards,c=>questionBody(c.front)),['큰 분류','작은 분류','다른 분류','- 다른 답']);
   assert.equal(list[0].cards[0].back,'- 작은 분류\n  - 세부 답\n- 다른 분류\n  - 다른 답');
   assert.ok(list[0].cards.every(c=>!c.front.includes('???')&&!c.back.includes('???')));
 });
@@ -989,7 +1008,7 @@ test('Assigning IDs after mixed-card separation preserves list formatting and is
   assert.equal(current,added);
 });
 
-test('Inline cards show only the nearest list parent on both faces, including reversed cards', () => {
+test('Inline cards show the full parent tree on both faces, including reversed cards', () => {
   context.inlineParentSource = '- 큰 분류\n  - 바로 위 문맥\n    - 질문 :: 답\n    - 다른 질문 ::: 다른 답';
   const list = vm.runInContext(`(() => {
     const parser = new NoteQuestionParser(settingsForTest);
@@ -999,9 +1018,85 @@ test('Inline cards show only the nearest list parent on both faces, including re
   })()`, context);
   assert.equal(list.length,2);
   for (const q of list) for (const card of q.cards) for (const face of [card.front,card.back]) {
-    assert.match(face,/^- 바로 위 문맥\n  - /);
-    assert.doesNotMatch(face,/큰 분류/);
+    assert.match(face,/- 큰 분류\n  - 바로 위 문맥\n    - <div class="osr-current-question">/);
+    assert.equal((face.match(/osr-current-question/g) || []).length, 1);
   }
-  assert.equal(list[0].cards[0].back,'- 바로 위 문맥\n  - 질문 → 답');
-  assert.equal(list[1].cards[1].back,'- 바로 위 문맥\n  - 다른 답 → 다른 질문');
+  assert.equal(questionBody(list[0].cards[0].back),'- 질문 → 답');
+  assert.equal(questionBody(list[1].cards[1].back),'다른 답 → 다른 질문');
+});
+
+test('Multiline cards retain their full parent tree across sibling metadata without changing identity or answers', () => {
+  for (const marker of ['???', '????']) {
+    for (const prompt of [`질문 ${marker}`, `질문\n      ${marker}`]) {
+      context.multilineParentSource = '- 큰 분류\n  - **상황** \\(x+y\\)\n    - 이전 질문 ???\n      - 이전 답\n      <!--ANKI:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-->\n    - '+prompt+'\n      - 답\n      <!--ANKI:'+id+'-->';
+      const list = vm.runInContext(`(() => {
+        const parser = new NoteQuestionParser(settingsForTest);
+        parser.contentText = multilineParentSource;
+        parser.noteFile = {path:'example.md',getQuestionContext:()=>[]};
+        return parser.doCreateQuestionList(multilineParentSource,1,{},[]);
+      })()`, context);
+      const question = list.find(q => q.questionText.ankiId === id);
+      assert.ok(question);
+      const original = questions(question.questionText.original)[0];
+      assert.equal(question.cards.length, original.cards.length);
+      assert.equal(question.questionText.textHash, original.questionText.textHash);
+      assert.equal(question.formatForNote(settings), original.formatForNote(settings));
+      for (let i = 0; i < question.cards.length; i++) {
+        assert.match(question.cards[i].front, /- 큰 분류\n  - \*\*상황\*\*/);
+        assert.ok(question.cards[i].front.includes(original.cards[i].front.trim()));
+        assert.equal(question.cards[i].back, original.cards[i].back);
+        assert.doesNotMatch(question.cards[i].front, /이전 질문|이전 답|ANKI:/);
+      }
+    }
+  }
+});
+
+
+test('Nested multiline cards combine external and internal ancestors without sibling branches', () => {
+  context.deepTreeSource = '- 최상위\n  - 상위 질문 ???\n    - 중간 목록\n      - 하위 질문 ???\n        - 답\n      - 제외할 형제\n    - 제외할 분류';
+  const list = vm.runInContext(`(() => {
+    const parser = new NoteQuestionParser(settingsForTest);
+    parser.contentText = deepTreeSource;
+    parser.noteFile = {path:'example.md',getQuestionContext:()=>[]};
+    return parser.doCreateQuestionList(deepTreeSource,1,{},[]);
+  })()`, context);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].cards.length, 2);
+  assert.match(list[0].cards[1].front, /- 최상위\n  - 상위 질문\n    - 중간 목록\n      - <div class="osr-current-question">/);
+  assert.equal(questionBody(list[0].cards[1].front), '하위 질문');
+  assert.equal((list[0].cards[1].front.match(/osr-current-question/g) || []).length, 1);
+  assert.doesNotMatch(list[0].cards[1].front, /제외할|\?\?\?/);
+  assert.equal(list[0].cards[1].back.trim(), '- 답');
+});
+
+test('Table clozes retain column headers when outer pipes are omitted', () => {
+  for (const [header, divider, first, last] of [
+    ['| 구분 | 값 |', '| --- | --- |', '| A | {{하나}} |', '| B | {{둘}}'],
+    ['구분 | 값', '--- | ---', 'A | {{하나}}', 'B | {{둘}}'],
+    ['| 구분 | 값', '| :--- | ---:', '| A | {{하나}}', '| B | {{둘}} |'],
+    ['구분 | 값 |', ':--- | ---: |', 'A | {{하나}} |', 'B | {{둘}}']
+  ]) {
+    const q = questions([header, divider, first, last].join('\n'))[0];
+    assert.equal(q.cards.length, 2);
+    for (const card of q.cards) for (const side of ['front', 'back']) {
+      assert.ok(card[side].startsWith(header+'\n'+divider+'\n'), card[side]);
+    }
+    assert.doesNotMatch(q.cards[1].back, /하나/);
+    assert.match(q.cards[1].back, /둘/);
+  }
+});
+
+test('Table clozes with missing outer pipes keep parent lists and grouped rows', () => {
+  context.outerPipeTable = '- 상위\n  - 하위\n\n    구분 | 값\n    --- | ---\n    A | {{1;;하나}}\n    B | 제외\n    C | {{1;;둘}}';
+  const q = vm.runInContext(`(() => {
+    const parser = new NoteQuestionParser(settingsForTest);
+    parser.contentText = outerPipeTable;
+    parser.noteFile = {path:'example.md',getQuestionContext:()=>[]};
+    return parser.doCreateQuestionList(outerPipeTable,1,{},[])[0];
+  })()`, context);
+  assert.equal(q.cards.length, 1);
+  for (const face of [q.cards[0].front, q.cards[0].back]) {
+    assert.match(face, /^- 상위\n  - 하위\n\n    구분 \| 값\n    --- \| ---/);
+    assert.doesNotMatch(face, /제외/);
+  }
 });

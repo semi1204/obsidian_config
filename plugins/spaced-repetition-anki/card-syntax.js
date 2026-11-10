@@ -113,7 +113,9 @@ function localExpandMultilineCards(text, settings, reversed) {
     const itemIndent = localCardIndent(lines[prompt]);
     let end = i + 1;
     while (end < lines.length && (!lines[end].trim() || protectedLines.has(end) || localCardIndent(lines[end]) > itemIndent)) end++;
-    nodes.push({ marker: i, end, front: item[2], reversed: marker === settings.multilineReversedCardSeparator });
+    const parents = [root ? root.prefix.trimStart() + root.front : "",
+      localCardParentText(lines.join("\n"), prompt, settings)].filter(Boolean).join("\n");
+    nodes.push({ marker: i, end, front: item[2], parents, reversed: marker === settings.multilineReversedCardSeparator });
   }
   const pairs = nodes.flatMap(node => {
     const children = nodes.filter(child => child.marker > node.marker && child.end <= node.end);
@@ -122,8 +124,10 @@ function localExpandMultilineCards(text, settings, reversed) {
       // Keep the complete subtree in the answer; omit only its card separators.
       return !children.some(child => index === child.marker);
     }).join("\n").trimEnd();
-    const pair = new CardFrontBack(node.front, back);
-    return node.reversed ? [pair, new CardFrontBack(back, node.front)] : [pair];
+    const pairs = [new CardFrontBack(node.front, back)];
+    if (node.reversed) pairs.push(new CardFrontBack(back, node.front));
+    if (node.parents) for (const pair of pairs) pair.localParentText = node.parents;
+    return pairs;
   });
   const answer = localAnswerClozes(pairs[0].back, settings);
   if (!answer.cards.length) return pairs;
@@ -232,8 +236,8 @@ function localFocusCloze(pair, parentText) {
   const targets = front.map((line, i) => line !== back[i] ? i : -1).filter(i => i >= 0);
   if (!targets.length) return;
   const ancestors = localCardParentIndices(back), keep = new Set();
-  const isRow = line => /^\s*\|.*\|\s*$/.test(line || "");
-  const isDivider = line => /^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/.test(line || "");
+  const isRow = line => /(?<!\\)\|/.test(line || "");
+  const isDivider = line => /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$/.test(line || "");
   for (const index of targets) {
     keep.add(index);
     for (const parent of ancestors[index]) keep.add(parent);
@@ -254,8 +258,29 @@ function localFocusCloze(pair, parentText) {
   pair.back = select(back);
 }
 
+function localWithCardParents(text, parentText) {
+  const parents = parentText?.split("\n").filter(line => line.trim()) || [];
+  if (!parents.length) return text;
+  let indent = "";
+  const tree = parents.map(line => {
+    const content = line.trim();
+    const result = indent + content;
+    indent += " ".repeat(content.match(/^(?:[-+*]|\d+[.)])[ \t]+/)?.[0].length || 2);
+    return result;
+  }).join("\n");
+  const lines = text.split("\n");
+  const base = Math.min(...lines.filter(line => line.trim()).map(localCardIndent));
+  const body = lines.map(line => line.trim()
+    ? indent + "  " + " ".repeat(localCardIndent(line) - base) + line.trimStart() : "").join("\n");
+  return '<div class="osr-parent-tree">\n\n' + tree + "\n" + indent
+    + '- <div class="osr-current-question">\n\n' + body + "\n\n"
+    + indent + '  </div>\n\n</div>';
+}
+
 function localPresentCardPairs(type, pairs, parentText) {
   for (const pair of pairs) {
+    const parents = [parentText, pair.localParentText].filter(Boolean).join("\n");
+    delete pair.localParentText;
     if (type === 4 || pair.isCloze) localFocusCloze(pair, parentText);
     else if (type === 0 || type === 1) {
       if (!localHasCardContent(pair.front) || !localHasCardContent(pair.back)) continue;
@@ -264,13 +289,13 @@ function localPresentCardPairs(type, pairs, parentText) {
         (match, code, dollars, brackets) => code ? match : "$" + (dollars ?? brackets).trim() + "$");
       const answer = pair.back.trim().replace(/^(?:[-+*]|\d+[.)])[ \t]+/, "");
       pair.back = inlineMath(pair.front.trim()) + " → " + inlineMath(answer);
-      const parent = parentText?.split("\n").filter(line => line.trim()).at(-1)?.trim();
-      if (parent) {
-        const nest = text => parent + "\n" + text.trim().split("\n").map((line, index) =>
-          "  " + (index === 0 && !/^(?:[-+*]|\d+[.)])[ \t]+/.test(line) ? "- " : "") + line).join("\n");
-        pair.front = nest(pair.front);
-        pair.back = nest(pair.back);
-      }
+      pair.front = localWithCardParents(pair.front, parents);
+      pair.back = localWithCardParents(pair.back, parents);
+    } else if (type === 2 || type === 3) {
+      if (!localHasCardContent(pair.front) || !localHasCardContent(pair.back)) continue;
+      // Keep the question's Markdown blocks intact. Review already repeats the
+      // front on the answer side, so adding context to the back would duplicate it.
+      pair.front = localWithCardParents(pair.front, parents);
     }
   }
   return pairs;

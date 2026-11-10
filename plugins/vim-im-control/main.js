@@ -29,6 +29,8 @@ __export(main_exports, {
 module.exports = __toCommonJS(main_exports);
 var import_obsidian = require("obsidian");
 var import_child_process = require("child_process");
+var import_cm_view = require("@codemirror/view");
+var import_cm_state = require("@codemirror/state");
 var DEFAULT_SETTINGS = {
   macos: {
     pathToIMControl: "/opt/homebrew/bin",
@@ -65,6 +67,8 @@ var VimImSwitcher = class extends import_obsidian.Plugin {
         await this.initialize();
       }
       this.registerVimModeChangeEvent();
+      const editor = this.getCodeMirrorEditor(this.getActiveMarkdownView());
+      if (editor?.cm6?.hasFocus) this.focusEditorAdapter(editor);
     };
   }
   async onload() {
@@ -92,6 +96,10 @@ var VimImSwitcher = class extends import_obsidian.Plugin {
     if (process.platform === "darwin") {
       this.registerDomEvent(document, "keydown", (event) => this.handleNormalOpen(event), true);
     }
+    this.registerEditorExtension(import_cm_state.Prec.highest(import_cm_view.EditorView.domEventHandlers({
+      focus: (_event, view) => { this.focusEditorAdapter(view.cm); return false; },
+      keydown: (event, view) => { this.handleNormalOpen(event, view.cm); return event.defaultPrevented; }
+    })));
     await this.registerWorkspaceEvent();
   }
   async initialize() {
@@ -131,7 +139,10 @@ var VimImSwitcher = class extends import_obsidian.Plugin {
       return;
     }
     const editor = this.getCodeMirrorEditor(view);
-    if (!editor) {
+    this.registerVimEditor(editor);
+  }
+  registerVimEditor(editor) {
+    if (!editor?.state?.vim) {
       return;
     }
     if (this.editorSet.has(editor)) {
@@ -149,20 +160,36 @@ var VimImSwitcher = class extends import_obsidian.Plugin {
     console.debug("vim-mode-change event registered");
   }
   getActiveMarkdownView() {
-    return this.app.workspace.getActiveViewOfType(import_obsidian.MarkdownView);
+    const view = this.app.workspace.getActiveViewOfType(import_obsidian.MarkdownView);
+    if (view) return view;
+    const active = this.app.workspace.activeEditor;
+    return active?.editMode ? active : null;
   }
   getCodeMirrorEditor(view, target) {
     var _a, _b, _c;
-    const tableCell = view?.sourceMode?.tableCell?.cm;
+    if (!view) return null;
+    const tableCell = (view.sourceMode ?? view.editMode)?.tableCell?.cm;
     if (target && tableCell?.contentDOM?.contains(target) && tableCell.cm) {
       return tableCell.cm;
     }
-    return (_c = (_b = (_a = view.sourceMode) == null ? void 0 : _a.cmEditor) == null ? void 0 : _b.cm) == null ? void 0 : _c.cm;
+    return view.editMode?.cm?.cm ?? ((_c = (_b = (_a = view.sourceMode) == null ? void 0 : _a.cmEditor) == null ? void 0 : _b.cm) == null ? void 0 : _c.cm);
   }
-  handleNormalOpen(event) {
+  focusEditorAdapter(editor) {
+    if (!this.isInitialized || !editor?.state?.vim) return;
+    this.registerVimEditor(editor);
+    clearTimeout(this.insertEnterTimer);
+    this.insertEnterTimer = null;
+    this.prevVimMode = editor.state.vim.insertMode ? "insert" : "normal";
+    if (this.prevVimMode === "normal") {
+      // Embedded editors live in an iframe, outside the main document's focus events.
+      if (this.settings.isAsync) this.onInsertLeaveAsync(!this.imToRestore);
+      else this.onInsertLeaveSync(!this.imToRestore);
+    }
+  }
+  handleNormalOpen(event, focusedEditor) {
     if (event.code !== "KeyO" || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return;
     const view = this.getActiveMarkdownView();
-    const editor = view && this.getCodeMirrorEditor(view, event.target);
+    const editor = focusedEditor ?? (view && this.getCodeMirrorEditor(view, event.target));
     const vim = editor?.state?.vim;
     const contentDOM = editor?.cm6?.contentDOM;
     if (!vim || vim.insertMode || vim.visualMode || vim.expectLiteralNext || !contentDOM?.contains(event.target)) return;

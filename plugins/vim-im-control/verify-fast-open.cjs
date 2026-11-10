@@ -14,6 +14,7 @@ function setup(source = 'main.js') {
     require(name) {
       if (name === 'obsidian') return { Plugin: class {}, PluginSettingTab: class {} };
       if (name === 'child_process') return {};
+      if (name === '@codemirror/view' || name === '@codemirror/state') return {};
       throw Error(name);
     }
   };
@@ -68,6 +69,27 @@ test('a native table cell uses its own Vim adapter', () => {
   const view = {sourceMode: {tableCell: {cm: localView}, cmEditor: {cm: {cm: mainAdapter}}}};
   assert.equal(s.originalGetCodeMirrorEditor(view, target), localAdapter);
   assert.equal(s.originalGetCodeMirrorEditor(view, {}), mainAdapter);
+});
+
+test('an embedded Markdown card uses its focused editor and table adapter', () => {
+  const s = setup();
+  const adapter = {}, tableAdapter = {}, target = {};
+  const view = {editMode: {cm: {cm: adapter}, tableCell: {cm: {cm: tableAdapter, contentDOM: {contains: node => node === target}}}}};
+  assert.equal(s.originalGetCodeMirrorEditor(view), adapter);
+  assert.equal(s.originalGetCodeMirrorEditor(view, target), tableAdapter);
+  assert.equal(s.originalGetCodeMirrorEditor(null), null);
+});
+
+test('focusing a Normal-mode card switches to English and preserves Korean for Insert', () => {
+  const s = setup();
+  s.plugin.isInitialized = true;
+  s.editor.on = () => {}; s.editor.off = () => {};
+  s.plugin.focusEditorAdapter(s.editor);
+  assert.equal(s.im(), 'English'); assert.equal(s.plugin.imToRestore, 'Korean');
+  s.plugin.focusEditorAdapter(s.editor);
+  assert.equal(s.plugin.imToRestore, 'Korean', 'refocusing must not cache English over the saved input source');
+  s.plugin.onVimModeChanged({mode: 'insert'}); s.flush();
+  assert.equal(s.im(), 'Korean');
 });
 
 for (const key of ['o', 'ㅐ', 'Process']) test(`fast Escape → ${key}/KeyO opens once and restores Korean after dispatch`, () => {

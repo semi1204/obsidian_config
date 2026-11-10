@@ -8,3 +8,8 @@ __pycache__/
 **/im-select
 backups/
 dist/
+history/
+.local/
+vaults.local.json
+!platform/macos/im-select
+!bundle/plugins/vim-im-control/im-select

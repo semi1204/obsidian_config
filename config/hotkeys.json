@@ -207,15 +207,6 @@
       "key": "T"
     }
   ],
-  "editing-toolbar:toggle-highlight": [
-    {
-      "modifiers": [
-        "Ctrl",
-        "Mod"
-      ],
-      "key": "1"
-    }
-  ],
   "hi-note:open-comment-window": [
     {
       "modifiers": [
@@ -317,5 +308,46 @@
       ],
       "key": "Delete"
     }
-  ]
+  ],
+  "editing-toolbar:toggle-highlight": [
+    {
+      "modifiers": ["Mod", "Shift"],
+      "key": "H"
+    },
+    {
+      "modifiers": [
+        "Ctrl",
+        "Mod"
+      ],
+      "key": "H"
+    }
+  ],
+  "editing-toolbar:center": [
+    {
+      "modifiers": [
+        "Ctrl",
+        "Mod"
+      ],
+      "key": "C"
+    }
+  ],
+  "editing-toolbar:change-font-color": [
+    {
+      "modifiers": [
+        "Ctrl",
+        "Mod"
+      ],
+      "key": "W"
+    }
+  ],
+  "editing-toolbar:toggle-strikethrough": [{"modifiers": ["Mod", "Shift"], "key": "X"}],
+  "editing-toolbar:toggle-bullet-list": [{"modifiers": ["Mod", "Shift"], "key": "8"}],
+  "editing-toolbar:toggle-numbered-list": [{"modifiers": ["Mod", "Shift"], "key": "7"}],
+  "editing-toolbar:header0-text": [{"modifiers": ["Ctrl", "Alt"], "key": "0"}],
+  "editing-toolbar:header1-text": [{"modifiers": ["Ctrl", "Alt"], "key": "1"}],
+  "editing-toolbar:header2-text": [{"modifiers": ["Ctrl", "Alt"], "key": "2"}],
+  "editing-toolbar:header3-text": [{"modifiers": ["Ctrl", "Alt"], "key": "3"}],
+  "editing-toolbar:header4-text": [{"modifiers": ["Ctrl", "Alt"], "key": "4"}],
+  "editing-toolbar:header5-text": [{"modifiers": ["Ctrl", "Alt"], "key": "5"}],
+  "editing-toolbar:header6-text": [{"modifiers": ["Ctrl", "Alt"], "key": "6"}]
 }
